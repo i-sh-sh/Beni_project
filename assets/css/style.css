@@ -75,7 +75,10 @@
   --f-display: "Rubik", "Arial Hebrew", sans-serif;
   --f-body: "Assistant", "Arial Hebrew", system-ui, sans-serif;
 
-  --tape: 760px;
+  /* 760px עד 0010. סיכום פגישת 23.11.2026 ביקש שבדסקטופ לא יישארו
+     שוליים ריקים, והרצועה נפרשת כמעט לכל רוחב המסך. */
+  --tape: 1680px;
+  --topbar-h: 60px;
   --gut: clamp(1rem, 4vw, 2.75rem);
 
   --s1: .25rem; --s2: .5rem; --s3: .75rem; --s4: 1rem;
@@ -298,14 +301,6 @@ a { color: var(--blue-deep); text-underline-offset: 3px; }
    -------------------------------------------------------------------------- */
 
 .sec { margin-block-start: var(--s7); }
-.sec__no {
-  font-size: .75rem;
-  font-weight: 700;
-  color: var(--blue-deep);
-  font-variant-numeric: tabular-nums;
-  /* בלי ריווח אותיות: "סעיף 01" הוא עברית, והעברית מאבדת קריאות
-     כשמרווחים אותה. שער הבדיקה סימן 0.48px. */
-}
 .sec__h {
   font-size: clamp(1.35rem, 5vw, 1.9rem);
   margin-block: var(--s2) var(--s4);
@@ -341,13 +336,6 @@ a { color: var(--blue-deep); text-underline-offset: 3px; }
 .item--lead .item__list li { color: #d6dde6; border-block-start-color: #3f5170; }
 .item--lead .item__list li::before { color: var(--blue); }
 
-.item__flag {
-  font-size: .75rem;
-  font-weight: 700;
-  color: var(--blue);
-  letter-spacing: .02em;
-  margin-block-end: var(--s2);
-}
 .item__t { font-family: var(--f-display); font-weight: 800; font-size: clamp(1.2rem, 4.6vw, 1.55rem); }
 .item__for { color: var(--ink-2); font-size: .9375rem; margin-block-start: var(--s2); }
 .item__list { margin-block-start: var(--s4); }
@@ -656,7 +644,7 @@ select.field__control {
   justify-content: center;
   gap: var(--s2);
   inline-size: 100%;
-  max-inline-size: calc(var(--tape) - var(--gut) * 2);
+  max-inline-size: 680px;
   min-block-size: 56px;
   padding-inline: var(--s5);
   margin-block-start: 11px;
@@ -700,74 +688,7 @@ body.has-action-bar .foot { padding-block-end: calc(var(--s6) + 56px); }
 ol { margin: 0; padding: 0; list-style: none; }
 dl, dt, dd { margin: 0; }
 
-/* --------------------------------------------------------------------------
-   מספור הסעיפים — נספר ב-CSS ולא נכתב ביד
-   --------------------------------------------------------------------------
-   אזור ההמלצות מוסתר כברירת מחדל ונמחק על ידי main.js כשאין ממליצים
-   אמיתיים. ספרות כתובות ביד היו יוצרות חור ברצף (05 ואז 07). מונה
-   CSS אינו סופר אלמנט עם display:none, ולכן הרצף נכון גם ללא
-   JavaScript וגם איתו — ותוכן העניינים נשאר מסונכרן איתו.
-   -------------------------------------------------------------------------- */
 
-.tape__body { counter-reset: sec; }
-.sec { counter-increment: sec; }
-.sec__no::before { content: "סעיף " counter(sec, decimal-leading-zero); }
-
-/* --------------------------------------------------------------------------
-   תוכן העניינים — הניווט של העמוד
-   -------------------------------------------------------------------------- */
-
-.toc__t {
-  font-size: .75rem;
-  font-weight: 700;
-  color: var(--ink-3);
-  margin-block-end: var(--s2);
-}
-.toc__list { counter-reset: toc; }
-.toc__list li {
-  counter-increment: toc;
-  display: grid;
-  grid-template-columns: auto 1fr auto;
-  /* center ולא baseline: הקישור הוא inline-flex עם גובה מינימום של
-     30px לצורך יעד הנגיעה, והבסיס שלו אינו הבסיס של פסאודו ריק.
-     נמדד — המוביל צף 13px מעל השורה שלו ונקרא כשייך לשורה שמעליה. */
-  align-items: center;
-  gap: var(--s3);
-}
-/* grid-row מפורש על שלושתם. בלעדיו המיקום האוטומטי שם את ה-::before
-   בשורה 1 עמודה 2, והסמן לא חוזר אחורה — הקישור נדחף לשורה 2 והמוביל
-   נראה כשייך לשורה שמעליו. אותה תקלה שנתפסה כבר ב-.row. */
-.toc__list li::before {
-  content: "";
-  grid-column: 2;
-  grid-row: 1;
-  border-block-end: 1px dotted var(--rule);
-  min-inline-size: 2.25rem;
-}
-.toc__list li::after {
-  content: counter(toc, decimal-leading-zero);
-  grid-column: 3;
-  grid-row: 1;
-  font-family: var(--f-display);
-  font-weight: 800;
-  font-size: .8125rem;
-  color: var(--blue-deep);
-  font-variant-numeric: tabular-nums;
-}
-.toc__list a {
-  grid-column: 1;
-  grid-row: 1;
-  display: inline-flex;
-  align-items: center;
-  min-block-size: 30px;
-  color: var(--ink);
-  font-weight: 700;
-  font-size: .9375rem;
-  text-decoration: none;
-}
-.toc__list a:hover { text-decoration: underline; }
-/* הסעיף שהקורא נמצא בו, מסומן על ידי main.js */
-.toc__list a[aria-current] { color: var(--blue-deep); text-decoration: underline; }
 
 /* --------------------------------------------------------------------------
    טקסט רץ וסמל בשורת מסמך
@@ -785,28 +706,6 @@ dl, dt, dd { margin: 0; }
   margin-inline-end: 2px;
 }
 
-.item__flag { display: flex; align-items: center; gap: var(--s2); }
-.item__flag svg { inline-size: 13px; block-size: 13px; flex: none; }
-
-.item__cta { margin-block-start: var(--s5); }
-.item--lead .item__cta { background: var(--paper); color: var(--ink); border-color: var(--paper); }
-.item--lead .item__cta:hover { background: var(--paper-2); border-color: var(--paper-2); }
-
-.act--sm { min-block-size: 40px; font-size: .9375rem; padding: var(--s2) var(--s4); inline-size: auto; }
-
-/* --------------------------------------------------------------------------
-   הצעת הפתיחה וטווח המחיר — מוצגים רק אם מולאו ב-site.config.js
-   -------------------------------------------------------------------------- */
-
-.offer-note {
-  margin-block-start: var(--s4);
-  padding: var(--s3) var(--s4);
-  background: var(--paper-2);
-  border-inline-start: 3px solid var(--blue-deep);
-  font-size: .9375rem;
-  font-weight: 700;
-  color: var(--ink-2);
-}
 
 /* --------------------------------------------------------------------------
    הערות למנהל האתר ומילויי־מקום
@@ -972,3 +871,208 @@ body.has-consent .action-bar { inset-block-end: 96px; }
 /* חץ "חזרה" הוא אייקון כיווני, והעמוד עברי. בלי המראה הוא מצביע
    לכיוון ההמשך ולא לכיוון החזרה. */
 .i-flip { transform: scaleX(-1); }
+
+/* ==========================================================================
+   0010 — סיכום פגישת השיווק, 23.11.2026
+   --------------------------------------------------------------------------
+   ארבע בקשות מהפגישה עם בני, ואיך כל אחת נענתה בשפת העולם:
+   · תפריט עליון לקפיצה מהירה  → .topbar, מחליף את תוכן העניינים.
+   · הפרדה צבעונית בין הנושאים → .band: הרצועה נקרעת בין נושא לנושא,
+     והקרקע הכחולה נראית ביניהם. כל נושא הוא פיסה נפרדת.
+   · בלי שוליים ריקים בדסקטופ   → --tape רחב, והתוכן נפרש לעמודות.
+   · בלי כותרות קטנות בסגנון AI → "סעיף 01", "תוכן המסמך", "מסגרת 01"
+     ו"השירות הזמין והמיידי ביותר" ירדו מה-HTML.
+   ========================================================================== */
+
+/* --------------------------------------------------------------------------
+   התפריט העליון
+   -------------------------------------------------------------------------- */
+
+.topbar {
+  position: sticky;
+  inset-block-start: 0;
+  z-index: 45;
+  background: var(--paper);
+  border-block-end: 2px solid var(--ink);
+}
+.topbar__inner {
+  max-inline-size: var(--tape);
+  margin-inline: auto;
+  padding-inline: var(--gut);
+  min-block-size: var(--topbar-h);
+  display: flex;
+  align-items: center;
+  gap: var(--s4);
+}
+.topbar__brand {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s2);
+  flex: none;
+  color: var(--ink);
+  text-decoration: none;
+  font-family: var(--f-display);
+  font-weight: 800;
+  font-size: 1.05rem;
+}
+.topbar__brand img { inline-size: 32px; block-size: 32px; }
+/* במסך צר שם המותג יורד והסמל נשאר: המקום שייך לקישורים */
+.topbar__brand span { display: none; }
+
+.topbar__nav {
+  flex: 1;
+  min-inline-size: 0;
+  overflow-x: auto;
+  scrollbar-width: none;
+  /* דהייה בקצה הגלילה: הסימן שיש עוד קישורים מעבר לקצה המסך.
+     בעברית הקצה הזה הוא השמאלי. */
+  -webkit-mask-image: linear-gradient(to left, transparent 0, #000 28px);
+  mask-image: linear-gradient(to left, transparent 0, #000 28px);
+}
+.topbar__nav::-webkit-scrollbar { display: none; }
+.topbar__list {
+  display: flex;
+  gap: var(--s1);
+  padding-inline-end: 28px;
+  white-space: nowrap;
+}
+.topbar__list a {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: 44px;
+  padding-inline: var(--s3);
+  color: var(--ink);
+  font-weight: 700;
+  font-size: .9375rem;
+  text-decoration: none;
+  border-block-end: 3px solid transparent;
+}
+.topbar__list a:hover { color: var(--blue-deep); }
+/* הנושא שהקורא נמצא בו, מסומן על ידי main.js */
+.topbar__list a[aria-current] { color: var(--blue-deep); border-block-end-color: var(--blue); }
+.topbar__cta { display: none; flex: none; min-inline-size: 0; }
+
+/* קפיצה לעוגן לא נבלעת מתחת לתפריט הדביק */
+[id] { scroll-margin-block-start: calc(var(--topbar-h) + var(--s4)); }
+
+@media (min-width: 760px) {
+  .topbar__brand span { display: inline; }
+  .topbar__cta { display: inline-flex; }
+}
+@media (min-width: 1180px) {
+  .topbar__nav { -webkit-mask-image: none; mask-image: none; }
+  .topbar__list { justify-content: center; padding-inline-end: 0; }
+}
+
+/* --------------------------------------------------------------------------
+   הפס הכחול בין הנושאים
+   --------------------------------------------------------------------------
+   הרצועה נקרעת: קצה מנוקב בתחתית הפיסה שמעל, קרקע כחולה, וקצה מנוקב
+   בראש הפיסה שמתחת — אותה מסכה של קצות הרצועה עצמה.
+   -------------------------------------------------------------------------- */
+
+.tape__body { --pad: clamp(1.1rem, 4.5vw, 2.5rem); padding-inline: var(--pad); }
+@media (max-width: 479px) { .tape__body { --pad: var(--s4); } }
+
+.band {
+  position: relative;
+  block-size: 58px;
+  margin-block: var(--s7) 0;
+  margin-inline: calc(var(--pad) * -1);
+  background: var(--blue);
+}
+.band::before,
+.band::after {
+  content: "";
+  position: absolute;
+  inset-inline: 0;
+  block-size: 11px;
+  background: var(--paper);
+  -webkit-mask-size: 14px 11px;
+  mask-size: 14px 11px;
+  -webkit-mask-repeat: repeat-x;
+  mask-repeat: repeat-x;
+}
+.band::before {
+  inset-block-start: 0;
+  -webkit-mask-image: radial-gradient(circle at 7px 11px, transparent 6px, #000 6.5px);
+  mask-image: radial-gradient(circle at 7px 11px, transparent 6px, #000 6.5px);
+}
+.band::after {
+  inset-block-end: 0;
+  -webkit-mask-image: radial-gradient(circle at 7px 0, transparent 6px, #000 6.5px);
+  mask-image: radial-gradient(circle at 7px 0, transparent 6px, #000 6.5px);
+}
+.band + .sec { margin-block-start: var(--s7); }
+/* אזור ההמלצות מוסתר (או נמחק על ידי main.js) עד שיהיו ממליצים;
+   בלי זה נוצרים שני פסים צמודים */
+.sec[hidden] + .band,
+.band + .band { display: none; }
+
+/* --------------------------------------------------------------------------
+   פריסה רחבה
+   -------------------------------------------------------------------------- */
+
+.items { display: grid; gap: var(--s5); margin-block-start: var(--s5); }
+.items .item { margin-block-start: 0; display: flex; flex-direction: column; }
+.items .item__cta { margin-block-start: auto; }
+.items .item__list { margin-block-end: var(--s5); }
+
+.split { display: grid; gap: var(--s6); }
+.split .shot { margin-block-start: 0; }
+
+@media (min-width: 760px) {
+  /* פריטי הדוח כטבלה: כל פריט מקבל קו עמודה עליון, גם הראשון בשורה */
+  .entries {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: var(--s6);
+  }
+  .entries .entry:first-of-type { border-block-start: 1px solid var(--rule); }
+  .faq { columns: 2; column-gap: var(--s7); }
+  .faq .q { break-inside: avoid; }
+}
+
+@media (min-width: 1000px) {
+  .tape__body { --pad: clamp(2.5rem, 4vw, 4.5rem); padding-block: var(--s7); }
+
+  .hero {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: var(--s7);
+    align-items: center;
+  }
+  .hero__media { margin-block-start: 0; }
+  .hero__media img { aspect-ratio: 4 / 3.4; }
+  .title { font-size: clamp(3rem, 4.4vw, 4.4rem); }
+  .sub { font-size: 1.1875rem; }
+
+  .sec__h { font-size: clamp(1.9rem, 2.8vw, 2.6rem); max-inline-size: 26ch; }
+  .sec__lead { font-size: 1.125rem; max-inline-size: 70ch; }
+
+  .entries { grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); }
+  #process .entries { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+
+  .items { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+
+  .split {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: var(--s8);
+    align-items: start;
+  }
+  #contact .form-block { margin-block-start: 0; }
+
+  /* "אני מאמין" קצר מכדי למלא שורה רחבה: הכותרת והטקסט זה לצד זה */
+  #creed {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr);
+    gap: var(--s8);
+    align-items: center;
+  }
+  #creed .sec__h { margin: 0; font-size: clamp(2.2rem, 3.4vw, 3.2rem); }
+  #creed .prose { font-size: 1.3rem; line-height: 1.6; max-inline-size: 60ch; }
+}
+
+/* העמודים הפנימיים הם מסמך טקסט אחד בלי עמודות: הם נשארים ברוחב
+   הרצועה המקורי, אחרת השורות נמתחות על פני כל המסך. */
+.wrap--doc { max-inline-size: 760px; }
