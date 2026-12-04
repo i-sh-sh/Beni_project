@@ -91,6 +91,14 @@ const probe = () => {
     const r = e.getBoundingClientRect(); if (r.width < 2 || r.height < 2) continue;
     const cs = getComputedStyle(e);
     if (cs.position === 'fixed' || hidden(e)) continue;
+    // בתוך מכל גלילה אופקי (התפריט העליון במסך צר) החריגה מכוונת: הוא נגלל.
+    let sc = e.parentElement, inScroller = false;
+    while (sc && sc !== document.body) {
+      const ox = getComputedStyle(sc).overflowX;
+      if (ox === 'auto' || ox === 'scroll') { inScroller = true; break; }
+      sc = sc.parentElement;
+    }
+    if (inScroller) continue;
     if (r.right > cr.right + 2 || r.left < cr.left - 2) {
       const over = Math.round(Math.max(r.right - cr.right, cr.left - r.left));
       if (over > 4) add('אזהרה', nm(e), `חורג מהמכל ב-${over}px`);
