@@ -23,8 +23,9 @@ const PAGES = ["index.html", "privacy.html", "404.html"];
 const FACTS = {
   שם_המותג: "פופ סטייל",
   שם_היועץ: "בני לפקוביץ",
-  שנות_ניסיון: 25,
-  שנות_ייעוץ: 7,
+  /* 30.12.2026: "נמצא במקצוע משנת 2000". מספר שנים מתיישן כל ינואר,
+     שנת התחלה לא. שנות הייעוץ ירדו מהאתר לבקשת הלקוח. */
+  שנת_התחלה: 2000,
   דומיין: "www.pop-style.design",
 };
 
@@ -33,6 +34,9 @@ const STALE = [
   { pat: /\b22 שנ/g, why: 'שנות הניסיון עודכנו ל-25 ב-7.11.2026' },
   { pat: /\b11 שנ/g, why: 'פירוק שנות הניהול (11+11) ירד ב-7.11.2026' },
   { pat: /data-count-to="(?:22|11)"/g, why: "מונה עם ערך ישן" },
+  { pat: /\b25 שנ/g, why: 'מ-30.12.2026 האתר אומר "משנת 2000" ולא מספר שנים' },
+  { pat: /\b7 שנים|שבע (?:השנים )?האחרונות|בשבע השנים/g, why: 'שנות הייעוץ ירדו ב-30.12.2026' },
+  { pat: /אושר עד/g, why: 'שם הרשת ירד ב-30.12.2026: "רשת מזון מהמובילות בארץ"' },
   { pat: /TEMPORARY NAME/g, why: "סימון השם הזמני ירד עם המעבר לפופ סטייל" },
 ];
 
@@ -52,33 +56,15 @@ for (const page of PAGES) {
 }
 if (!bad) console.log("  ✓ אין");
 
-/* 2. שנות הניסיון — אותו מספר בכל מופע */
-console.log("\nשנות ניסיון");
+/* 2. שנת ההתחלה — מופיעה, ואין לצידה מספר שנים */
+console.log("\nשנת התחלה");
 {
   const html = read("index.html");
-  const found = new Set();
-  for (const m of html.matchAll(/(\d{1,2})\s*שנ(?:ה|ות|ים)\s+(?:ניסיון|נסיון)/g)) found.add(+m[1]);
-  for (const m of html.matchAll(/data-count-to="(\d+)"/g)) found.add(+m[1]);
-  const list = [...found].sort((a, b) => a - b);
-  if (list.length === 1 && list[0] === FACTS.שנות_ניסיון) {
-    console.log(`  ✓ ${FACTS.שנות_ניסיון} בכל מופע`);
-  } else {
-    fail(`נמצאו ערכים שונים: ${list.join(", ")} — מצופה ${FACTS.שנות_ניסיון} בלבד`);
-  }
-}
-
-/* 3. המונה מציג את הערך שהוא סופר אליו גם בלי JavaScript */
-console.log("\nמונים ללא JavaScript");
-{
-  const html = read("index.html");
-  let n = 0;
-  for (const m of html.matchAll(/data-count-to="(\d+)"[^>]*>([^<]*)</g)) {
-    n++;
-    if (m[1] !== m[2].trim())
-      fail(`data-count-to="${m[1]}" אבל בתוכן כתוב "${m[2].trim()}" — ללא JS יוצג הערך השגוי`);
-  }
-  if (n && !bad) console.log(`  ✓ ${n} מונים תואמים`);
-  if (!n) fail("לא נמצא אף מונה");
+  const n = (html.match(new RegExp(`משנת ${FACTS.שנת_התחלה}`, "g")) || []).length;
+  const counts = [...html.matchAll(/(\d{1,2})\s*שנ(?:ה|ות|ים)\s+(?:ניסיון|נסיון)/g)].map((m) => m[0]);
+  if (n < 4) fail(`"משנת ${FACTS.שנת_התחלה}" מופיע ${n}× בלבד — מצופה בתיאור, בהירו, בגישה ובאודות`);
+  else if (counts.length) fail(`נשאר מספר שנים: ${counts.join(", ")}`);
+  else console.log(`  ✓ משנת ${FACTS.שנת_התחלה}: ${n} מופעים, אין מספר שנים`);
 }
 
 /* 4. שם המותג בכותרת, ושם היועץ שורד באזורים שנקבעו */
