@@ -334,7 +334,20 @@ a { color: var(--blue-deep); text-underline-offset: 3px; }
 .item--lead .item__t,
 .item--lead .item__for { color: var(--paper); }
 .item--lead .item__list li { color: #d6dde6; border-block-start-color: #3f5170; }
-.item--lead .item__list li::before { color: var(--blue); }
+.item__list li::before {
+  /* היה "1×", סמן כמות של קבלה. בעל הפרויקט (30.12.2026) ביקש להחליף
+     אותו במשהו אסתטי: סימן וי דק בכחול, מצויר כמסכה כדי שיקבל את
+     הצבע של הבלוק שהוא יושב בו. */
+  content: "";
+  position: absolute;
+  inset-inline-start: 0;
+  inset-block-start: calc(.56em + .38em);
+  inline-size: .8em;
+  block-size: .8em;
+  background: var(--blue-deep);
+  -webkit-mask: url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m4 12.5 5 5L20 6.5'/%3E%3C/svg%3E") center / contain no-repeat;
+  mask: url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m4 12.5 5 5L20 6.5'/%3E%3C/svg%3E") center / contain no-repeat;
+}
 
 .item__t { font-family: var(--f-display); font-weight: 800; font-size: clamp(1.2rem, 4.6vw, 1.55rem); }
 .item__for { color: var(--ink-2); font-size: .9375rem; margin-block-start: var(--s2); }
@@ -348,16 +361,7 @@ a { color: var(--blue-deep); text-underline-offset: 3px; }
   font-size: .9375rem;
   color: var(--ink-2);
 }
-.item__list li::before {
-  content: "1×" / "";   /* טקסט חלופי ריק: סמן כמות, לא תוכן */
-  unicode-bidi: isolate;   /* בלי זה הסידור הדו-כיווני הופך את הסמן */
-  position: absolute;
-  inset-inline-start: 0;
-  color: var(--blue-deep);
-  font-weight: 700;
-  font-size: .78em;
-  font-variant-numeric: tabular-nums;
-}
+.item--lead .item__list li::before { background: var(--blue); }
 
 /* --------------------------------------------------------------------------
    צילום עם סימני מדידה
@@ -857,11 +861,13 @@ body.has-consent .action-bar { inset-block-end: 96px; }
   font-size: .9375rem;
 }
 .prose li::before {
-  content: "·";
+  content: "";
   position: absolute;
-  inset-inline-start: .25em;
-  color: var(--blue-deep);
-  font-weight: 700;
+  inset-inline-start: .2em;
+  inset-block-start: calc(.56em + .62em);
+  inline-size: .36em;
+  block-size: .36em;
+  background: var(--blue-deep);
 }
 
 /* כתובת הדוא״ל במסמך המשפטי. היא קישור בתוך משפט, כך שחריג 2.5.8 חל
@@ -975,33 +981,17 @@ body.has-consent .action-bar { inset-block-end: 96px; }
 @media (max-width: 479px) { .tape__body { --pad: var(--s4); } }
 
 .band {
+  /* גרסה ראשונה: פס #0088FF רווי עם קצוות מנוקבים לבנים. בעל הפרויקט
+     (30.12.2026): "הרעיון של הבאנר נכון, אבל הביצוע של הצבעים זוועה".
+     הכחול הרווי בעובי 58px, שמונה פעמים בעמוד, צעק יותר מהתוכן.
+     עכשיו: פס כהה ושקט בצבע הדיו, עם קו כחול דק אחד — הכחול נשאר
+     המבטא ולא המשטח, והניקוב ירד. */
   position: relative;
-  block-size: 58px;
+  block-size: 14px;
   margin-block: var(--s7) 0;
   margin-inline: calc(var(--pad) * -1);
-  background: var(--blue);
-}
-.band::before,
-.band::after {
-  content: "";
-  position: absolute;
-  inset-inline: 0;
-  block-size: 11px;
-  background: var(--paper);
-  -webkit-mask-size: 14px 11px;
-  mask-size: 14px 11px;
-  -webkit-mask-repeat: repeat-x;
-  mask-repeat: repeat-x;
-}
-.band::before {
-  inset-block-start: 0;
-  -webkit-mask-image: radial-gradient(circle at 7px 11px, transparent 6px, #000 6.5px);
-  mask-image: radial-gradient(circle at 7px 11px, transparent 6px, #000 6.5px);
-}
-.band::after {
-  inset-block-end: 0;
-  -webkit-mask-image: radial-gradient(circle at 7px 0, transparent 6px, #000 6.5px);
-  mask-image: radial-gradient(circle at 7px 0, transparent 6px, #000 6.5px);
+  background: var(--ink);
+  border-block-end: 4px solid var(--blue);
 }
 .band + .sec { margin-block-start: var(--s7); }
 /* אזור ההמלצות מוסתר (או נמחק על ידי main.js) עד שיהיו ממליצים;
